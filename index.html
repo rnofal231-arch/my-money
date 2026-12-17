@@ -8,86 +8,85 @@
 <title>فلوسي - MY MONEY</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif;padding:18px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 h1{margin:0;color:#55d6a1;font-size:27px}
 small{color:#9ca9ba}
-.card{background:#1b293b;border:1px solid #304258;border-radius:17px;padding:17px;margin-bottom:15px}
-.balance{font-size:32px;font-weight:bold;margin:12px 0;color:white}
+.card{background:#1b293b;border:1px solid #304258;border-radius:17px;padding:16px;margin-bottom:15px}
+.balance{font-size:30px;font-weight:bold;margin:12px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.green{color:#55d6a1}.red{color:#ff8585}
+.green{color:#55d6a1}.red{color:#ff8585}.yellow{color:#ffd166}
 h3{margin:0 0 13px}
 input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #40516a;background:#101c2d;color:white;font-size:16px;margin:6px 0}
-button{background:#16865e;border:0;font-weight:bold;cursor:pointer}
+button{background:#16865e;border:0;font-weight:bold}
 .secondary{background:#34445a}
 label{display:block;color:#b8c5d6;margin-top:9px;font-size:14px}
-.transaction{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34445a;padding:12px 0;gap:8px}
-.transaction:last-child{border:0}
-.transaction button{width:auto;padding:8px 12px;background:#693b48;font-size:13px}
-.amount{font-weight:bold;white-space:nowrap}
-.progress{height:10px;background:#34445a;border-radius:20px;overflow:hidden;margin-top:10px}
+.progress{height:10px;background:#34445a;border-radius:20px;overflow:hidden;margin:8px 0}
 .bar{height:100%;background:#55d6a1;width:0}
+.budget-item{padding:12px 0;border-bottom:1px solid #34445a}
+.budget-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.transaction{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34445a;padding:12px 0;gap:8px}
+.transaction button{width:auto;padding:8px 10px;background:#693b48;font-size:12px}
+.amount{font-weight:bold;white-space:nowrap}
 footer{text-align:center;color:#8392a7;padding:18px;font-size:12px}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
  <div><h1>فلوسي 💰</h1><small>MY MONEY | مديرك المالي الشخصي</small></div>
  <span>🇮🇶</span>
 </header>
 
 <section class="card">
- <small>رصيدك الحالي</small>
+ <small>المتبقي من راتب هذا الشهر</small>
  <div class="balance" id="balance">0 د.ع</div>
  <div class="grid">
-  <div><small>إجمالي الدخل</small><h3 class="green" id="income">0</h3></div>
-  <div><small>إجمالي المصروفات</small><h3 class="red" id="expense">0</h3></div>
+  <div><small>الراتب</small><h3 class="green" id="income">0</h3></div>
+  <div><small>المصروف</small><h3 class="red" id="expense">0</h3></div>
  </div>
+ <small id="monthLabel"></small>
 </section>
 
 <section class="card">
- <h3>📊 ملخص الشهر</h3>
- <label>اختر الشهر</label>
+ <h3>💵 إعداد راتب الشهر</h3>
+ <small>أدخل راتبك مرة واحدة، والتطبيق يوزعه تلقائياً على الميزانية.</small>
+ <label>الشهر</label>
  <input type="month" id="month">
- <div class="grid">
-  <div><small>دخل الشهر</small><h3 class="green" id="monthIncome">0</h3></div>
-  <div><small>مصروف الشهر</small><h3 class="red" id="monthExpense">0</h3></div>
- </div>
+ <label>مبلغ الراتب بالدينار</label>
+ <input type="number" id="salary" min="1" placeholder="مثلاً 600000">
+ <button onclick="setupSalary()">توزيع الراتب تلقائياً</button>
+ <small id="salaryMessage"></small>
 </section>
 
 <section class="card">
- <h3>➕ إضافة عملية مالية</h3>
- <label>نوع العملية</label>
- <select id="type">
-  <option value="income">دخل</option>
-  <option value="expense">مصروف</option>
- </select>
+ <h3>📊 ميزانية الشهر</h3>
+ <small>هذه المبالغ محسوبة تلقائياً من راتبك.</small>
+ <div id="budgets"></div>
+ <button class="secondary" onclick="editBudgets()">تعديل تقسيم الميزانية</button>
+</section>
+
+<section class="card">
+ <h3>➕ تسجيل مصروف جديد</h3>
  <label>المبلغ بالدينار</label>
- <input id="amount" type="number" min="1" placeholder="مثلاً 10000">
- <label>التصنيف</label>
+ <input id="amount" type="number" min="1" placeholder="مثلاً 5000">
+ <label>نوع المصروف</label>
  <select id="category">
-  <option>راتب</option><option>توصيل طلبات</option>
-  <option>أكل</option><option>بنزين</option>
-  <option>ملابس</option><option>إنترنت وهاتف</option>
-  <option>بيت وإيجار</option><option>صيانة</option>
-  <option>صحة</option><option>ترفيه</option>
-  <option>ادخار</option><option>أخرى</option>
+  <option value="السكن">السكن والإيجار</option>
+  <option value="الأكل">الأكل والمواد الغذائية</option>
+  <option value="المواصلات">المواصلات والبنزين</option>
+  <option value="الشخصي">المصاريف الشخصية</option>
+  <option value="الهاتف">الهاتف والإنترنت</option>
+  <option value="الصحة">الصحة والطوارئ</option>
+  <option value="الادخار">الادخار</option>
+  <option value="أخرى">مصاريف أخرى</option>
  </select>
  <label>التاريخ</label>
  <input id="date" type="date">
  <label>ملاحظات (اختياري)</label>
- <input id="note" placeholder="تفاصيل العملية">
- <button onclick="addTransaction()">حفظ العملية</button>
-</section>
-
-<section class="card">
- <h3>🎯 هدف الادخار الشهري</h3>
- <label>حدد هدفك بالدينار</label>
- <input id="goal" type="number" value="100000" min="0">
- <button onclick="saveGoal()">حفظ الهدف</button>
- <h3 id="savedText" class="green">0 د.ع من الهدف</h3>
- <div class="progress"><div class="bar" id="progress"></div></div>
- <small id="progressText">0%</small>
+ <input id="note" placeholder="تفاصيل المصروف">
+ <button onclick="addExpense()">حفظ المصروف</button>
 </section>
 
 <section class="card">
@@ -96,7 +95,7 @@ footer{text-align:center;color:#8392a7;padding:18px;font-size:12px}
 </section>
 
 <section class="card">
- <h3>💾 بياناتك ونسختك الاحتياطية</h3>
+ <h3>💾 النسخة الاحتياطية</h3>
  <button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button>
  <label>استعادة نسخة سابقة</label>
  <input type="file" id="restoreFile" accept=".json">
@@ -108,96 +107,247 @@ footer{text-align:center;color:#8392a7;padding:18px;font-size:12px}
 <script>
 const KEY="myMoneyTransactions";
 const GOAL="myMoneyGoal";
+const BUDGETS="myMoneyBudgets";
+const SALARIES="myMoneySalaries";
+
 let transactions=JSON.parse(localStorage.getItem(KEY)||"[]");
-let goal=Number(localStorage.getItem(GOAL)||100000);
+let budgets=JSON.parse(localStorage.getItem(BUDGETS)||"{}");
+let salaries=JSON.parse(localStorage.getItem(SALARIES)||"{}");
 
 const $=id=>document.getElementById(id);
-const money=n=>Number(n).toLocaleString("en-US")+" د.ع";
+const money=n=>Math.round(Number(n)||0).toLocaleString("en-US")+" د.ع";
 
-$("date").value=new Date().toISOString().slice(0,10);
-$("month").value=new Date().toISOString().slice(0,7);
-$("goal").value=goal;
+const categories=[
+ {name:"السكن",label:"السكن والإيجار",percent:30},
+ {name:"الأكل",label:"الأكل والمواد الغذائية",percent:20},
+ {name:"المواصلات",label:"المواصلات والبنزين",percent:10},
+ {name:"الادخار",label:"الادخار",percent:20},
+ {name:"الشخصي",label:"المصاريف الشخصية",percent:10},
+ {name:"الهاتف",label:"الهاتف والإنترنت",percent:5},
+ {name:"الصحة",label:"الصحة والطوارئ",percent:5}
+];
 
-function save(){
+function currentMonth(){
+ return $("month").value || new Date().toISOString().slice(0,7);
+}
+
+function saveAll(){
  localStorage.setItem(KEY,JSON.stringify(transactions));
+ localStorage.setItem(BUDGETS,JSON.stringify(budgets));
+ localStorage.setItem(SALARIES,JSON.stringify(salaries));
  render();
 }
-function addTransaction(){
+
+function setupSalary(){
+ const month=currentMonth();
+ const salary=Number($("salary").value);
+
+ if(!salary||salary<=0){
+  alert("أدخل مبلغ راتب صحيح");
+  return;
+ }
+
+ if(salaries[month] && !confirm("يوجد راتب مسجل لهذا الشهر. هل تريد استبداله وإعادة توزيع الميزانية؟")){
+  return;
+ }
+
+ salaries[month]=salary;
+
+ let allocated=0;
+ budgets[month]={};
+
+ categories.forEach((cat,index)=>{
+  let amount=index===categories.length-1
+   ? salary-allocated
+   : Math.round(salary*cat.percent/100);
+
+  budgets[month][cat.name]=amount;
+  allocated+=amount;
+ });
+
+ saveAll();
+ $("salaryMessage").textContent="تم توزيع راتبك على الميزانية بنجاح ❤️";
+ alert("تم إعداد ميزانية الشهر بنجاح");
+}
+
+function spentInCategory(month,category){
+ return transactions
+  .filter(t=>t.type==="expense" && t.date.startsWith(month) && t.category===category)
+  .reduce((sum,t)=>sum+Number(t.amount),0);
+}
+
+function addExpense(){
  const amount=Number($("amount").value);
  const date=$("date").value;
- if(!amount||amount<=0||!date){alert("أدخل مبلغاً صحيحاً وتاريخ العملية");return;}
+ const category=$("category").value;
+ const month=date.slice(0,7);
+
+ if(!amount||amount<=0||!date){
+  alert("أدخل مبلغاً وتاريخاً صحيحين");
+  return;
+ }
+
+ if(!salaries[month]){
+  alert("سجل راتب هذا الشهر أولاً حتى نقدر نحسب المتبقي من الميزانية");
+  return;
+ }
+
+ const limit=budgets[month]?.[category]||0;
+ const spent=spentInCategory(month,category);
+ const remaining=limit-spent;
+
+ if(category!=="أخرى" && amount>remaining){
+  if(!confirm("هذا المصروف يتجاوز المتبقي في ميزانية هذا التصنيف. هل تريد تسجيله على أي حال؟")){
+   return;
+  }
+ }
+
  transactions.push({
-  id:Date.now(),type:$("type").value,amount,
-  category:$("category").value,date,note:$("note").value
+  id:Date.now(),
+  type:"expense",
+  amount,
+  category,
+  date,
+  note:$("note").value
  });
+
  $("amount").value="";
  $("note").value="";
- save();
- alert("تم حفظ العملية بنجاح ❤️");
+ saveAll();
+ alert("تم تسجيل المصروف وحساب المتبقي ❤️");
 }
+
 function deleteTransaction(id){
  if(confirm("هل تريد حذف هذه العملية؟")){
   transactions=transactions.filter(t=>t.id!==id);
-  save();
+  saveAll();
  }
 }
-function saveGoal(){
- goal=Math.max(0,Number($("goal").value)||0);
- localStorage.setItem(GOAL,goal);
- render();
- alert("تم حفظ هدف الادخار");
+
+function editBudgets(){
+ const month=currentMonth();
+ if(!salaries[month]){
+  alert("سجل راتب الشهر أولاً");
+  return;
+ }
+
+ let newBudgets={...budgets[month]};
+ for(const cat of categories){
+  const spent=spentInCategory(month,cat.name);
+  const answer=prompt(
+   cat.label+"\nالمبلغ الحالي: "+money(newBudgets[cat.name])+
+   "\nالمصروف حتى الآن: "+money(spent)+
+   "\nأدخل الميزانية الجديدة بالدينار:",
+   newBudgets[cat.name]
+  );
+
+  if(answer===null)return;
+  const value=Number(answer);
+  if(!Number.isFinite(value)||value<spent){
+   alert("المبلغ غير صحيح أو أقل من المصروف المسجل");
+   return;
+  }
+  newBudgets[cat.name]=value;
+ }
+
+ budgets[month]=newBudgets;
+ saveAll();
+ alert("تم تحديث الميزانية");
 }
+
 function render(){
- const month=$("month").value;
- const allIncome=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
- const allExpense=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
- const current=transactions.filter(t=>t.date.startsWith(month));
- const mi=current.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
- const me=current.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
- $("balance").textContent=money(allIncome-allExpense);
- $("income").textContent=money(allIncome);
- $("expense").textContent=money(allExpense);
- $("monthIncome").textContent=money(mi);
- $("monthExpense").textContent=money(me);
- const saved=Math.max(0,mi-me);
- const percent=goal?Math.min(100,saved/goal*100):0;
- $("savedText").textContent=money(saved)+" من "+money(goal);
- $("progress").style.width=percent+"%";
- $("progressText").textContent=percent.toFixed(0)+"% من هدف الادخار";
+ const month=currentMonth();
+ const salary=Number(salaries[month]||0);
+ const expenses=transactions.filter(t=>t.type==="expense" && t.date.startsWith(month));
+ const totalSpent=expenses.reduce((s,t)=>s+Number(t.amount),0);
+
+ $("balance").textContent=money(salary-totalSpent);
+ $("income").textContent=money(salary);
+ $("expense").textContent=money(totalSpent);
+ $("monthLabel").textContent="ميزانية شهر "+month;
+
+ if(salaries[month]){
+  $("salary").value=salary;
+ }else{
+  $("salary").value="";
+ }
+
+ let html="";
+ const monthBudgets=budgets[month]||{};
+
+ categories.forEach(cat=>{
+  const limit=Number(monthBudgets[cat.name]||0);
+  const spent=spentInCategory(month,cat.name);
+  const left=limit-spent;
+  const percent=limit?Math.min(100,spent/limit*100):0;
+
+  html+=`
+   <div class="budget-item">
+    <div class="budget-head">
+     <b>${cat.label}</b>
+     <span class="${left<0?'red':'green'}">${money(left)} متبقي</span>
+    </div>
+    <small>المخصص: ${money(limit)} | المصروف: ${money(spent)}</small>
+    <div class="progress"><div class="bar" style="width:${percent}%;background:${left<0?'#ff8585':'#55d6a1'}"></div></div>
+   </div>`;
+ });
+
+ $("budgets").innerHTML=salary?html:"<small>أدخل راتب الشهر حتى تظهر ميزانيتك.</small>";
+
  const list=transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  $("transactions").innerHTML=list.length?list.map(t=>`
- <div class="transaction">
-  <div><b>${t.category}</b><br><small>${t.date} ${t.note||""}</small></div>
-  <div class="amount ${t.type==="income"?"green":"red"}">${t.type==="income"?"+":"-"}${money(t.amount)}</div>
-  <button onclick="deleteTransaction(${t.id})">حذف</button>
- </div>`).join(""):"<small>لا توجد عمليات مسجلة بعد.</small>";
+  <div class="transaction">
+   <div><b>${t.category}</b><br><small>${t.date} ${t.note||""}</small></div>
+   <div class="amount red">-${money(t.amount)}</div>
+   <button onclick="deleteTransaction(${t.id})">حذف</button>
+  </div>`).join(""):"<small>لا توجد عمليات مسجلة بعد.</small>";
 }
-$("month").addEventListener("change",render);
+
 function backup(){
- const blob=new Blob([JSON.stringify({transactions,goal},null,2)],{type:"application/json"});
+ const data={transactions,budgets,salaries,goal:localStorage.getItem(GOAL)};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
- a.href=url;a.download="my-money-backup.json";a.click();
+ a.href=url;
+ a.download="my-money-backup.json";
+ a.click();
  URL.revokeObjectURL(url);
 }
+
 function restore(){
  const file=$("restoreFile").files[0];
  if(!file){alert("اختر ملف النسخة الاحتياطية");return;}
+
  const reader=new FileReader();
  reader.onload=()=>{
   try{
    const data=JSON.parse(reader.result);
    if(!Array.isArray(data.transactions))throw Error();
+
    transactions=data.transactions;
-   goal=Number(data.goal)||100000;
-   localStorage.setItem(GOAL,goal);
-   $("goal").value=goal;
-   save();
+   budgets=data.budgets||{};
+   salaries=data.salaries||{};
+
+   localStorage.setItem(KEY,JSON.stringify(transactions));
+   localStorage.setItem(BUDGETS,JSON.stringify(budgets));
+   localStorage.setItem(SALARIES,JSON.stringify(salaries));
+
+   if(data.goal!==undefined && data.goal!==null){
+    localStorage.setItem(GOAL,data.goal);
+   }
+
+   render();
    alert("تمت استعادة البيانات بنجاح");
-  }catch(e){alert("ملف النسخة الاحتياطية غير صالح");}
+  }catch(e){
+   alert("ملف النسخة الاحتياطية غير صالح");
+  }
  };
  reader.readAsText(file);
 }
+
+$("date").value=new Date().toISOString().slice(0,10);
+$("month").value=new Date().toISOString().slice(0,7);
+$("month").addEventListener("change",render);
 render();
 </script>
 </body>
