@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>فلوسي - MY MONEY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h1{margin:0;color:#55d6a1;font-size:27px}
+small{color:#9ca9ba}
+.card{background:#1b293b;border:1px solid #304258;border-radius:17px;padding:17px;margin-bottom:15px}
+.balance{font-size:32px;font-weight:bold;margin:12px 0;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.green{color:#55d6a1}.red{color:#ff8585}
+h3{margin:0 0 13px}
+input,select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #40516a;background:#101c2d;color:white;font-size:16px;margin:6px 0}
+button{background:#16865e;border:0;font-weight:bold;cursor:pointer}
+.secondary{background:#34445a}
+label{display:block;color:#b8c5d6;margin-top:9px;font-size:14px}
+.transaction{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34445a;padding:12px 0;gap:8px}
+.transaction:last-child{border:0}
+.transaction button{width:auto;padding:8px 12px;background:#693b48;font-size:13px}
+.amount{font-weight:bold;white-space:nowrap}
+.progress{height:10px;background:#34445a;border-radius:20px;overflow:hidden;margin-top:10px}
+.bar{height:100%;background:#55d6a1;width:0}
+footer{text-align:center;color:#8392a7;padding:18px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>فلوسي 💰</h1><small>MY MONEY | مديرك المالي الشخصي</small></div>
+ <span>🇮🇶</span>
+</header>
+
+<section class="card">
+ <small>رصيدك الحالي</small>
+ <div class="balance" id="balance">0 د.ع</div>
+ <div class="grid">
+  <div><small>إجمالي الدخل</small><h3 class="green" id="income">0</h3></div>
+  <div><small>إجمالي المصروفات</small><h3 class="red" id="expense">0</h3></div>
+ </div>
+</section>
+
+<section class="card">
+ <h3>📊 ملخص الشهر</h3>
+ <label>اختر الشهر</label>
+ <input type="month" id="month">
+ <div class="grid">
+  <div><small>دخل الشهر</small><h3 class="green" id="monthIncome">0</h3></div>
+  <div><small>مصروف الشهر</small><h3 class="red" id="monthExpense">0</h3></div>
+ </div>
+</section>
+
+<section class="card">
+ <h3>➕ إضافة عملية مالية</h3>
+ <label>نوع العملية</label>
+ <select id="type">
+  <option value="income">دخل</option>
+  <option value="expense">مصروف</option>
+ </select>
+ <label>المبلغ بالدينار</label>
+ <input id="amount" type="number" min="1" placeholder="مثلاً 10000">
+ <label>التصنيف</label>
+ <select id="category">
+  <option>راتب</option><option>توصيل طلبات</option>
+  <option>أكل</option><option>بنزين</option>
+  <option>ملابس</option><option>إنترنت وهاتف</option>
+  <option>بيت وإيجار</option><option>صيانة</option>
+  <option>صحة</option><option>ترفيه</option>
+  <option>ادخار</option><option>أخرى</option>
+ </select>
+ <label>التاريخ</label>
+ <input id="date" type="date">
+ <label>ملاحظات (اختياري)</label>
+ <input id="note" placeholder="تفاصيل العملية">
+ <button onclick="addTransaction()">حفظ العملية</button>
+</section>
+
+<section class="card">
+ <h3>🎯 هدف الادخار الشهري</h3>
+ <label>حدد هدفك بالدينار</label>
+ <input id="goal" type="number" value="100000" min="0">
+ <button onclick="saveGoal()">حفظ الهدف</button>
+ <h3 id="savedText" class="green">0 د.ع من الهدف</h3>
+ <div class="progress"><div class="bar" id="progress"></div></div>
+ <small id="progressText">0%</small>
+</section>
+
+<section class="card">
+ <h3>📒 سجل العمليات</h3>
+ <div id="transactions"><small>لا توجد عمليات مسجلة بعد.</small></div>
+</section>
+
+<section class="card">
+ <h3>💾 بياناتك ونسختك الاحتياطية</h3>
+ <button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button>
+ <label>استعادة نسخة سابقة</label>
+ <input type="file" id="restoreFile" accept=".json">
+ <button class="secondary" onclick="restore()">استعادة البيانات</button>
+</section>
+
+<footer>فلوسي MY MONEY © 2027<br>بياناتك محفوظة محلياً على جهازك</footer>
+
+<script>
+const KEY="myMoneyTransactions";
+const GOAL="myMoneyGoal";
+let transactions=JSON.parse(localStorage.getItem(KEY)||"[]");
+let goal=Number(localStorage.getItem(GOAL)||100000);
+
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString("en-US")+" د.ع";
+
+$("date").value=new Date().toISOString().slice(0,10);
+$("month").value=new Date().toISOString().slice(0,7);
+$("goal").value=goal;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(transactions));
+ render();
+}
+function addTransaction(){
+ const amount=Number($("amount").value);
+ const date=$("date").value;
+ if(!amount||amount<=0||!date){alert("أدخل مبلغاً صحيحاً وتاريخ العملية");return;}
+ transactions.push({
+  id:Date.now(),type:$("type").value,amount,
+  category:$("category").value,date,note:$("note").value
+ });
+ $("amount").value="";
+ $("note").value="";
+ save();
+ alert("تم حفظ العملية بنجاح ❤️");
+}
+function deleteTransaction(id){
+ if(confirm("هل تريد حذف هذه العملية؟")){
+  transactions=transactions.filter(t=>t.id!==id);
+  save();
+ }
+}
+function saveGoal(){
+ goal=Math.max(0,Number($("goal").value)||0);
+ localStorage.setItem(GOAL,goal);
+ render();
+ alert("تم حفظ هدف الادخار");
+}
+function render(){
+ const month=$("month").value;
+ const allIncome=transactions.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ const allExpense=transactions.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ const current=transactions.filter(t=>t.date.startsWith(month));
+ const mi=current.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+ const me=current.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+ $("balance").textContent=money(allIncome-allExpense);
+ $("income").textContent=money(allIncome);
+ $("expense").textContent=money(allExpense);
+ $("monthIncome").textContent=money(mi);
+ $("monthExpense").textContent=money(me);
+ const saved=Math.max(0,mi-me);
+ const percent=goal?Math.min(100,saved/goal*100):0;
+ $("savedText").textContent=money(saved)+" من "+money(goal);
+ $("progress").style.width=percent+"%";
+ $("progressText").textContent=percent.toFixed(0)+"% من هدف الادخار";
+ const list=transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $("transactions").innerHTML=list.length?list.map(t=>`
+ <div class="transaction">
+  <div><b>${t.category}</b><br><small>${t.date} ${t.note||""}</small></div>
+  <div class="amount ${t.type==="income"?"green":"red"}">${t.type==="income"?"+":"-"}${money(t.amount)}</div>
+  <button onclick="deleteTransaction(${t.id})">حذف</button>
+ </div>`).join(""):"<small>لا توجد عمليات مسجلة بعد.</small>";
+}
+$("month").addEventListener("change",render);
+function backup(){
+ const blob=new Blob([JSON.stringify({transactions,goal},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="my-money-backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function restore(){
+ const file=$("restoreFile").files[0];
+ if(!file){alert("اختر ملف النسخة الاحتياطية");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data.transactions))throw Error();
+   transactions=data.transactions;
+   goal=Number(data.goal)||100000;
+   localStorage.setItem(GOAL,goal);
+   $("goal").value=goal;
+   save();
+   alert("تمت استعادة البيانات بنجاح");
+  }catch(e){alert("ملف النسخة الاحتياطية غير صالح");}
+ };
+ reader.readAsText(file);
+}
+render();
+</script>
+</body>
+</html>
