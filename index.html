@@ -347,8 +347,10 @@ function restore(){
  reader.readAsText(file);
 }
 
-$("date").value=new Date().toISOString().slice(0,10);
-$("month").value=new Date().toISOString().slice(0,7);
+const today=new Date();
+const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("date").value=localDate;
+$("month").value=localDate.slice(0,7);
 $("month").addEventListener("change",render);
 render();
 </script>
