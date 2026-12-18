@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "folosi-v1";
+const CACHE_NAME = "folosi-v2";
 
 const FILES = [
   "./",
